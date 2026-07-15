@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Base Sólida — Programa de Fuerza y Cardio de 12 Semanas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#101B17;
+    --surface:#17251F;
+    --surface2:#1F3129;
+    --line:#2C4237;
+    --accent:#7FBF6B;
+    --accent-dim:#4C7A3D;
+    --teal:#4FA8C2;
+    --text:#F2F1E8;
+    --text-mute:#8FA89B;
+    --danger:#E2574C;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .disp{font-family:'Barlow Condensed',sans-serif; text-transform:uppercase; letter-spacing:0.03em;}
+  .wrap{max-width:920px; margin:0 auto; padding:28px 20px 60px;}
+
+  .hero{ border-bottom:1px solid var(--line); padding-bottom:24px; margin-bottom:24px; }
+  .eyebrow{ font-size:12px; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); font-weight:600; margin-bottom:8px; }
+  h1.disp{ font-size:44px; font-weight:700; margin:0 0 6px; line-height:0.95; }
+  .sub{ color:var(--text-mute); font-size:15px; max-width:580px; line-height:1.5; margin:0;}
+
+  .phasetrack{ display:flex; gap:4px; margin-top:22px; }
+  .phasecell{
+    flex:1; height:34px; border-radius:3px; position:relative;
+    background:var(--surface); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:600;
+    color:var(--text-mute); cursor:pointer;
+  }
+  .phasecell.active{ background:var(--accent); color:#0E1A0C; border-color:var(--accent);}
+  .phaselabels{ display:flex; gap:4px; margin-top:6px;}
+  .phaselabels span{ flex:1; text-align:center; font-size:11px; color:var(--text-mute);}
+
+  .daytabs{ display:flex; gap:8px; margin:22px 0 18px; flex-wrap:wrap;}
+  .daytab{
+    padding:9px 16px; border-radius:3px; border:1px solid var(--line);
+    background:var(--surface); color:var(--text-mute); cursor:pointer;
+    font-family:'Barlow Condensed',sans-serif; font-size:16px; font-weight:600;
+    letter-spacing:0.03em; display:flex; align-items:center; gap:8px;
+  }
+  .daytab .tag{
+    font-size:10px; font-family:'Inter',sans-serif; font-weight:600;
+    background:var(--surface2); color:var(--text-mute); padding:1px 6px; border-radius:2px;
+  }
+  .daytab.active{ background:var(--accent); color:#0E1A0C; border-color:var(--accent);}
+  .daytab.active .tag{ background:rgba(0,0,0,0.18); color:#0E1A0C;}
+  .daytab.optional{ border-style:dashed;}
+
+  .phaseinfo{
+    background:var(--surface); border:1px solid var(--line); border-radius:8px;
+    padding:14px 18px; margin-bottom:18px; font-size:13.5px; color:var(--text-mute); line-height:1.6;
+  }
+  .phaseinfo b{ color:var(--text); font-weight:600;}
+
+  .session-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; }
+  .session-head h2{ font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:600; margin:0; }
+  .session-head .rest{ font-size:12px; color:var(--text-mute);}
+
+  .exlist{ display:flex; flex-direction:column; gap:8px; margin-bottom:20px;}
+  .exrow{
+    background:var(--surface); border:1px solid var(--line); border-radius:8px;
+    padding:12px 14px; display:grid; grid-template-columns: 1.7fr 0.8fr 0.7fr 0.7fr; gap:10px; align-items:center;
+  }
+  .exname{ font-size:14.5px; font-weight:500;}
+  .excue{ font-size:12px; color:var(--text-mute); margin-top:2px; line-height:1.4;}
+  .extarget{ font-size:12px; color:var(--accent); font-family:'Barlow Condensed',sans-serif; font-weight:600; letter-spacing:0.02em;}
+  .fld label{ display:block; font-size:10px; color:var(--text-mute); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:3px;}
+  .fld input{
+    width:100%; background:var(--surface2); border:1px solid var(--line); border-radius:4px;
+    color:var(--text); font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:600;
+    padding:6px 8px; text-align:center;
+  }
+  .fld input:focus{ outline:none; border-color:var(--accent);}
+  .fld input::placeholder{ color:var(--text-mute); font-weight:400; font-size:13px;}
+
+  .savebar{ display:flex; align-items:center; gap:12px; margin-top:4px; }
+  .savebtn{
+    background:var(--accent); color:#0E1A0C; border:none; border-radius:4px;
+    padding:10px 20px; font-family:'Barlow Condensed',sans-serif; font-size:15px; font-weight:700;
+    letter-spacing:0.03em; cursor:pointer;
+  }
+  .savebtn:active{ transform:scale(0.98);}
+  .savemsg{ font-size:12.5px; color:var(--teal); opacity:0; transition:opacity .2s;}
+  .savemsg.show{ opacity:1;}
+
+  .guide{ margin-top:34px; border-top:1px solid var(--line); padding-top:20px;}
+  .guide h3.disp{ font-size:20px; font-weight:600; margin:0 0 4px;}
+  details{ background:var(--surface); border:1px solid var(--line); border-radius:8px; margin-bottom:8px; padding:12px 16px; }
+  summary{ cursor:pointer; font-weight:500; font-size:14.5px; }
+  summary::marker{ color:var(--accent);}
+  .guidebody{ margin-top:10px; font-size:13.5px; color:var(--text-mute); line-height:1.65;}
+  .guidebody ul{ margin:6px 0; padding-left:18px;}
+  .guidebody li{ margin-bottom:4px;}
+  .guidebody b{ color:var(--text);}
+
+  @media (max-width:520px){
+    h1.disp{ font-size:32px;}
+    .exrow{ grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="eyebrow">Programa de fuerza y cardio — 12 semanas</div>
+    <h1 class="disp">Base Sólida</h1>
+    <p class="sub">Cuerpo completo, 3 veces por semana con una 4ª sesión opcional de cardio y movilidad. Pensado para seguir construyendo fuerza de forma segura, sumar algo de cardio, y avanzar con cargas que tengan sentido después de 2 meses de entrenamiento. Registrá tus pesos cada semana para ver el progreso real.</p>
+
+    <div class="phasetrack" id="phasetrack"></div>
+    <div class="phaselabels" id="phaselabels"></div>
+  </div>
+
+  <div class="daytabs" id="daytabs"></div>
+  <div class="phaseinfo" id="phaseinfo"></div>
+
+  <div class="session-head">
+    <h2 class="disp" id="sessionTitle"></h2>
+    <div class="rest" id="sessionRest"></div>
+  </div>
+
+  <div class="exlist" id="exlist"></div>
+
+  <div class="savebar">
+    <button class="savebtn" id="saveBtn">Guardar esta sesión</button>
+    <span class="savemsg" id="saveMsg">Guardado</span>
+  </div>
+
+  <div class="guide">
+    <h3 class="disp">Guía del programa</h3>
+    <details>
+      <summary>Antes de empezar</summary>
+      <div class="guidebody">
+        Si hace poco que entrenás fuerza (2 meses) y tenés algún factor de riesgo cardiovascular, alguna lesión previa, o simplemente no te hiciste un chequeo médico en un tiempo, vale la pena consultar con un médico antes de subir la intensidad — sobre todo antes de empezar los bloques de cardio con intervalos. No soy médico, así que esto es orientación general, no una autorización médica.
+      </div>
+    </details>
+    <details>
+      <summary>Cómo progresar semana a semana</summary>
+      <div class="guidebody">
+        Subí el peso cuando puedas completar todas las series en el techo del rango de repeticiones con buena técnica y 2 repeticiones "en reserva". Si te cuesta llegar al piso del rango dos sesiones seguidas, bajá el peso un 10%. Los aumentos chicos y constantes (2.5–5%) son mejores que los saltos grandes, especialmente al reanudar el entrenamiento de fuerza.
+      </div>
+    </details>
+    <details>
+      <summary>Entrada en calor (todas las sesiones, 8–10 min)</summary>
+      <div class="guidebody">
+        <ul>
+          <li>3–5 min de cardio suave (bici, cinta caminando, elíptico)</li>
+          <li>Movilidad articular: caderas, hombros, tobillos — 10 repeticiones cada uno</li>
+          <li>1–2 series de calentamiento con peso liviano antes del primer ejercicio pesado</li>
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary>Por qué el programa incluye equilibrio y trabajo unilateral</summary>
+      <div class="guidebody">
+        A partir de los 50, mantener el equilibrio y la fuerza en una sola pierna se vuelve tan importante como la fuerza general — ayuda a prevenir caídas y mantiene las articulaciones funcionando bien parejo de un lado y del otro. Por eso vas a ver step-ups y trabajo de equilibrio en el Día B.
+      </div>
+    </details>
+    <details>
+      <summary>Sobre el cardio</summary>
+      <div class="guidebody">
+        Los finalizadores de cardio dentro de las sesiones de fuerza son cortos y de intensidad moderada — no hace falta llevarlos al máximo. El Día D opcional es cardio continuo suave (zona 2: podés mantener una conversación mientras lo hacés) más movilidad. Esta combinación mejora la salud cardiovascular sin agregar demasiado estrés extra a las articulaciones mientras seguís construyendo fuerza.
+      </div>
+    </details>
+    <details>
+      <summary>4ª sesión opcional</summary>
+      <div class="guidebody">
+        Usala cuando tengas tiempo y te sientas bien recuperado. Si un día te sentís con dolor articular, muy cansado, o con poco tiempo, salteala sin culpa — las 3 sesiones principales son las que sostienen el programa.
+      </div>
+    </details>
+  </div>
+
+</div>
+
+<script>
+const PHASES = [
+  {
+    id:1, weeks:[1,2,3,4], name:"Base",
+    blurb:"<b>Fase 1 — Base.</b> Consolidando técnica y consistencia. Repeticiones moderadas (10–12), descanso de 60–75s, cargas livianas a moderadas mientras el cuerpo se adapta.",
+    rest:"Descanso 60–75s entre series",
+    days:{
+      A:{title:"Cuerpo completo — sentadilla y empuje", ex:[
+        {n:"Prensa de piernas o sentadilla goblet", t:"3 x 10–12", c:"Bajar controlado, sin dolor en rodilla"},
+        {n:"Press de pecho (máquina o mancuernas)", t:"3 x 10–12", c:"Codos a 45°, no bloquear de golpe"},
+        {n:"Jalón al pecho (polea)", t:"3 x 10–12", c:"Escápulas hacia abajo y atrás"},
+        {n:"Press de hombro sentado (máquina)", t:"3 x 10–12", c:"Sin arquear la zona lumbar"},
+        {n:"Elevación de talones de pie", t:"3 x 15", c:"Pausa arriba, bajar con control"},
+        {n:"Core: dead bug", t:"3 x 10/lado", c:"Espalda baja pegada al piso"}
+      ]},
+      B:{title:"Cuerpo completo — cadera y equilibrio", ex:[
+        {n:"Curl femoral (máquina) o peso muerto rumano con mancuernas", t:"3 x 10–12", c:"Rodillas suaves, bisagra de cadera"},
+        {n:"Remo sentado (máquina)", t:"3 x 10–12", c:"Pecho arriba, tirar con la espalda"},
+        {n:"Step-up (altura moderada)", t:"3 x 8/pierna", c:"Empujar con el talón de arriba"},
+        {n:"Elevación lateral (mancuernas o polea)", t:"3 x 12", c:"Peso liviano, sin usar impulso"},
+        {n:"Equilibrio en una pierna con alcance", t:"3 x 8/lado", c:"Trabajo de estabilidad, sin apuro"},
+        {n:"Core: Pallof press", t:"3 x 10/lado", c:"Anti-rotación, brazos extendidos"}
+      ]},
+      C:{title:"Cuerpo completo + cardio", ex:[
+        {n:"Extensión de cuádriceps + curl femoral (superset)", t:"3 x 12 cada uno", c:"Suave con la rodilla, rango completo"},
+        {n:"Press de pecho en polea o flexión de brazos", t:"3 x 10–12", c:"Cuerpo alineado, sin hundir cadera"},
+        {n:"Jalón al pecho agarre ancho", t:"3 x 10", c:"Controlado en la bajada"},
+        {n:"Hip thrust (barra o máquina)", t:"3 x 10–12", c:"Aprieta glúteos arriba"},
+        {n:"Plancha", t:"3 x 30–40s", c:"Cadera alineada, sin hundir lumbar"},
+        {n:"Finalizador: cinta o bici, intervalos suaves", t:"10 min", c:"Alternar ritmo cómodo / algo más rápido"}
+      ]},
+      D:{title:"Opcional — cardio y movilidad", ex:[
+        {n:"Cardio continuo suave (bici, elíptico, caminata rápida)", t:"20–25 min", c:"Zona 2 — podés hablar mientras lo hacés"},
+        {n:"Movilidad de cadera, hombros y columna", t:"10 min", c:"Movimientos lentos y controlados"},
+        {n:"Estiramiento general", t:"5–8 min", c:"Sin rebotes, mantener cada posición"}
+      ]}
+    }
+  },
+  {
+    id:2, weeks:[5,6,7,8], name:"Construcción",
+    blurb:"<b>Fase 2 — Construcción.</b> Aumenta un poco la carga, se mantiene el rango de repeticiones (8–10), y se suma algo más de exigencia en equilibrio y cardio. Descanso 75–90s.",
+    rest:"Descanso 75–90s entre series",
+    days:{
+      A:{title:"Cuerpo completo — sentadilla y empuje", ex:[
+        {n:"Prensa de piernas o sentadilla goblet", t:"3 x 8–10", c:"Más carga que en fase 1"},
+        {n:"Press de pecho (máquina o mancuernas)", t:"3 x 8–10", c:"Aumentar peso gradualmente"},
+        {n:"Jalón al pecho (polea)", t:"3 x 8–10", c:"Rango completo"},
+        {n:"Press de hombro sentado (máquina)", t:"3 x 8–10", c:"Control en toda la fase"},
+        {n:"Elevación de talones de pie (con peso)", t:"3 x 15", c:"Sumar mancuerna si es posible"},
+        {n:"Core: dead bug con peso liviano", t:"3 x 10/lado", c:"Mismo patrón, un poco más de exigencia"}
+      ]},
+      B:{title:"Cuerpo completo — cadera y equilibrio", ex:[
+        {n:"Curl femoral o peso muerto rumano con mancuernas", t:"3 x 8–10", c:"Más carga, misma técnica"},
+        {n:"Remo sentado (máquina)", t:"3 x 8–10", c:"Apretar bien las escápulas"},
+        {n:"Step-up (altura más alta)", t:"3 x 10/pierna", c:"Subir la altura del escalón"},
+        {n:"Elevación lateral", t:"3 x 12", c:"Mantener peso liviano y buena forma"},
+        {n:"Equilibrio en una pierna, ojos cerrados (con apoyo cerca)", t:"3 x 20–30s/lado", c:"Progresión del ejercicio de equilibrio"},
+        {n:"Core: Pallof press", t:"3 x 10/lado", c:"Aumentar resistencia de la banda/polea"}
+      ]},
+      C:{title:"Cuerpo completo + cardio", ex:[
+        {n:"Extensión de cuádriceps + curl femoral (superset)", t:"3 x 10 cada uno", c:"Más peso que fase 1"},
+        {n:"Press de pecho en polea o flexión de brazos", t:"3 x 8–10", c:"Aumentar dificultad si es posible"},
+        {n:"Jalón al pecho agarre ancho", t:"3 x 8–10", c:"Buscar más carga"},
+        {n:"Hip thrust (barra o máquina)", t:"3 x 8–10", c:"Aumentar peso gradualmente"},
+        {n:"Plancha con toque de hombro", t:"3 x 30–40s", c:"Suma estabilidad anti-rotación"},
+        {n:"Finalizador: intervalos moderados", t:"12 min", c:"1 min más rápido / 1 min suave"}
+      ]},
+      D:{title:"Opcional — cardio y movilidad", ex:[
+        {n:"Cardio continuo (bici, elíptico, caminata en pendiente)", t:"25–30 min", c:"Zona 2, algo más sostenido"},
+        {n:"Movilidad de cadera, hombros y columna", t:"10 min", c:"Mantener el hábito"},
+        {n:"Estiramiento general", t:"5–8 min", c:"Enfocarse en zonas más tensas"}
+      ]}
+    }
+  },
+  {
+    id:3, weeks:[9,10,11,12], name:"Fuerza y acondicionamiento",
+    blurb:"<b>Fase 3 — Fuerza y acondicionamiento.</b> Repeticiones más bajas (6–8) en los ejercicios principales para seguir ganando fuerza real, más equilibrio avanzado y cardio con intervalos algo más estructurados. Descanso 90–120s en ejercicios principales.",
+    rest:"Descanso 90–120s en ejercicios principales, 60s en el resto",
+    days:{
+      A:{title:"Cuerpo completo — sentadilla y empuje", ex:[
+        {n:"Prensa de piernas o sentadilla goblet", t:"4 x 6–8", c:"Carga más pesada de todo el programa"},
+        {n:"Press de pecho (máquina o mancuernas)", t:"4 x 6–8", c:"Buscar el peso más alto con buena técnica"},
+        {n:"Jalón al pecho (polea)", t:"3 x 8", c:"Mantener control en toda la fase"},
+        {n:"Press de hombro sentado (máquina)", t:"3 x 8", c:"Progresión final de carga"},
+        {n:"Elevación de talones de pie (con peso)", t:"3 x 15", c:"Carga para densidad ósea"},
+        {n:"Core: dead bug con peso", t:"3 x 10/lado", c:"Mantener técnica impecable"}
+      ]},
+      B:{title:"Cuerpo completo — cadera y equilibrio", ex:[
+        {n:"Curl femoral o peso muerto rumano con mancuernas", t:"4 x 6–8", c:"Carga más alta del programa"},
+        {n:"Remo sentado (máquina)", t:"4 x 6–8", c:"Buscar progresión final"},
+        {n:"Step-up con mancuernas", t:"3 x 8/pierna", c:"Sumar peso a esta altura del programa"},
+        {n:"Elevación lateral", t:"3 x 12", c:"Mantener peso controlado"},
+        {n:"Equilibrio en superficie inestable (cojín, si hay disponible)", t:"3 x 20–30s/lado", c:"Progresión avanzada de equilibrio"},
+        {n:"Core: Pallof press", t:"3 x 10/lado", c:"Resistencia más alta"}
+      ]},
+      C:{title:"Cuerpo completo + cardio", ex:[
+        {n:"Extensión de cuádriceps + curl femoral (superset)", t:"3 x 8–10 cada uno", c:"Carga final de la fase"},
+        {n:"Press de pecho en polea o flexión de brazos", t:"4 x 6–8", c:"Buscar el mejor nivel de fuerza"},
+        {n:"Jalón al pecho agarre ancho", t:"4 x 6–8", c:"Progresión final"},
+        {n:"Hip thrust (barra o máquina)", t:"4 x 6–8", c:"Carga más alta del programa"},
+        {n:"Plancha con elevación de pierna", t:"3 x 30–40s", c:"Variante más exigente"},
+        {n:"Finalizador: intervalos estructurados", t:"8 x 1 min rápido / 1 min suave", c:"Bici, cinta o elíptico"}
+      ]},
+      D:{title:"Opcional — cardio y movilidad", ex:[
+        {n:"Cardio continuo (bici, elíptico, caminata en pendiente)", t:"30 min", c:"Zona 2 sostenida"},
+        {n:"Movilidad de cadera, hombros y columna", t:"10 min", c:"Mantener el hábito hasta el final"},
+        {n:"Estiramiento general", t:"8–10 min", c:"Cierre relajado de la semana"}
+      ]}
+    }
+  }
+];
+
+const DAY_META = {
+  A:{label:"Día A", tag:"Sentadilla/Empuje", optional:false},
+  B:{label:"Día B", tag:"Cadera/Equilibrio", optional:false},
+  C:{label:"Día C", tag:"Completo + cardio", optional:false},
+  D:{label:"Día D", tag:"Opcional", optional:true}
+};
+
+let state = { week:1, day:'A' };
+const loggedCache = {};
+
+function phaseForWeek(w){ return PHASES.find(p => p.weeks.includes(w)); }
+function storageKey(week, day){ return `fc_log_w${week}_${day}`; }
+
+function buildPhaseTrack(){
+  const track = document.getElementById('phasetrack');
+  const labels = document.getElementById('phaselabels');
+  track.innerHTML = '';
+  labels.innerHTML = '';
+  for(let w=1; w<=12; w++){
+    const cell = document.createElement('div');
+    cell.className = 'phasecell' + (w===state.week ? ' active':'');
+    cell.textContent = w;
+    cell.onclick = () => { state.week = w; render(); };
+    track.appendChild(cell);
+  }
+  PHASES.forEach(p=>{
+    const s = document.createElement('span');
+    s.textContent = p.name + ' (sem ' + p.weeks[0] + '-' + p.weeks[p.weeks.length-1] + ')';
+    labels.appendChild(s);
+  });
+}
+
+function buildDayTabs(){
+  const wrap = document.getElementById('daytabs');
+  wrap.innerHTML = '';
+  Object.keys(DAY_META).forEach(d=>{
+    const meta = DAY_META[d];
+    const btn = document.createElement('div');
+    btn.className = 'daytab' + (d===state.day ? ' active':'') + (meta.optional ? ' optional':'');
+    btn.innerHTML = meta.label + ' <span class="tag">' + meta.tag + '</span>';
+    btn.onclick = () => { state.day = d; render(); };
+    wrap.appendChild(btn);
+  });
+}
+
+async function loadLog(week, day){
+  const key = storageKey(week, day);
+  if(loggedCache[key]) return loggedCache[key];
+  try{
+    const res = await window.storage.get(key);
+    const val = res ? JSON.parse(res.value) : {};
+    loggedCache[key] = val;
+    return val;
+  }catch(e){
+    loggedCache[key] = {};
+    return {};
+  }
+}
+
+function renderExercises(session, saved){
+  const list = document.getElementById('exlist');
+  list.innerHTML = '';
+  session.ex.forEach((ex, i)=>{
+    const row = document.createElement('div');
+    row.className = 'exrow';
+    const savedEx = saved[ex.n] || {};
+    row.innerHTML = `
+      <div>
+        <div class="exname">${ex.n}</div>
+        <div class="excue">${ex.c}</div>
+        <div class="extarget">${ex.t}</div>
+      </div>
+      <div class="fld">
+        <label>Peso</label>
+        <input type="text" inputmode="decimal" placeholder="kg" data-ex="${i}" data-field="weight" value="${savedEx.weight || ''}">
+      </div>
+      <div class="fld">
+        <label>Reps</label>
+        <input type="text" inputmode="numeric" placeholder="reps" data-ex="${i}" data-field="reps" value="${savedEx.reps || ''}">
+      </div>
+      <div class="fld">
+        <label>Notas</label>
+        <input type="text" placeholder="sensación..." data-ex="${i}" data-field="notes" value="${savedEx.notes || ''}">
+      </div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+async function render(){
+  buildPhaseTrack();
+  buildDayTabs();
+
+  const phase = phaseForWeek(state.week);
+  const session = phase.days[state.day];
+
+  document.getElementById('phaseinfo').innerHTML = phase.blurb;
+  document.getElementById('sessionTitle').innerHTML = 'Semana ' + state.week + ' — ' + session.title;
+  document.getElementById('sessionRest').textContent = phase.rest;
+
+  const saved = await loadLog(state.week, state.day);
+  renderExercises(session, saved);
+
+  const msg = document.getElementById('saveMsg');
+  msg.classList.remove('show');
+}
+
+async function saveSession(){
+  const phase = phaseForWeek(state.week);
+  const session = phase.days[state.day];
+  const data = {};
+  document.querySelectorAll('.exrow').forEach((row, i)=>{
+    const exName = session.ex[i].n;
+    const weight = row.querySelector('[data-field="weight"]').value.trim();
+    const reps = row.querySelector('[data-field="reps"]').value.trim();
+    const notes = row.querySelector('[data-field="notes"]').value.trim();
+    if(weight || reps || notes){
+      data[exName] = { weight, reps, notes };
+    }
+  });
+  const key = storageKey(state.week, state.day);
+  try{
+    await window.storage.set(key, JSON.stringify(data));
+    loggedCache[key] = data;
+    const msg = document.getElementById('saveMsg');
+    msg.classList.add('show');
+    setTimeout(()=> msg.classList.remove('show'), 2000);
+  }catch(e){
+    const msg = document.getElementById('saveMsg');
+    msg.textContent = 'Error al guardar — probá de nuevo';
+    msg.classList.add('show');
+  }
+}
+
+document.getElementById('saveBtn').addEventListener('click', saveSession);
+
+render();
+</script>
+</body>
+</html>
